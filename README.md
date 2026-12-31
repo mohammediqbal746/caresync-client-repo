@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CareSync — Next-Gen Telehealth & Specialist Care Booking Platform
 
-## Getting Started
+CareSync is a full-stack, role-based healthcare booking and telehealth management ecosystem connecting patients with verified medical specialists, clinics, and diagnostic centers alongside an AI-driven health assistant.
 
-First, run the development server:
+- **Live Site:** https://caresync-health.vercel.app
+- **Client Repository:** https://github.com/mohammediqbal746/caresync-client-repo
+- **Server Repository:** https://github.com/mohammediqbal746/caresync-server-repo
 
+## Test Credentials
+- **Admin:** `admin@caresync.com` / `Admin@1234`
+- **Operator (Doctor):** Register with Operator/Doctor role or use a seeded approved doctor account
+- **Patient:** Register with Patient role or use a demo patient account
+
+## Key Features
+- **Authentication & RBAC:** JWT and role-based middleware (`Admin`, `Operator`, `User/Patient`) protecting `/api/appointments`, `/api/slots`, `/api/admin/*`, and `/api/analytics/operator` (`401`/`403` guards).
+- **Specialist Discovery & Booking:** Search, department/fee/location filtering, sorting, pagination, and double-booking / slot collision prevention (`409 Conflict`).
+- **Role-Based Dashboards:**
+  - **Patient (`/dashboard/patient`):** Upcoming/completed appointments with status badges, cancellation with slot release, payment history, and receipts.
+  - **Operator (`/dashboard/operator`):** Slot management without overlap, patient queue, status/prescription updates, and MongoDB aggregation analytics.
+  - **Admin (`/dashboard/admin`):** Doctor verification & approval, role/account management, platform metrics, and transaction audit.
+- **Payments & AI Health Assistant:** Sandbox payment callbacks (`/success`, `/fail`, `/cancel`) with transaction records, plus AI symptom triage and department recommendations with safety disclaimers.
+
+## Local Setup
+
+### 1. Server (`caresync-server-repo`)
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+git clone [https://github.com/mohammediqbal746/caresync-server-repo.git](https://github.com/mohammediqbal746/caresync-server-repo.git)
+cd caresync-server-repo
+npm install
