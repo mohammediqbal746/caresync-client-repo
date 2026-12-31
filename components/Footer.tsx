@@ -28,7 +28,7 @@ export default function Footer() {
         </div>
 
         <p className="text-xs text-slate-400">
-          © {new Date().getFullYear()} CareSync. All rights reserved.
+          © 2026 CareSync. All rights reserved.
         </p>
       </div>
     </footer>

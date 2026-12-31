@@ -274,7 +274,7 @@ export default function DoctorDetailsClient() {
 
           <button
             type="submit"
-            disabled={booking || slots.length === 0}
+            disabled={booking}
             className="w-full rounded-xl bg-teal-600 py-3 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:opacity-60 sm:w-auto sm:px-8"
           >
             {booking ? "Booking..." : user ? "Confirm Appointment" : "Login to Book"}
