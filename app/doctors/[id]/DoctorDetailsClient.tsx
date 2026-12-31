@@ -14,6 +14,7 @@ interface Doctor {
   department: string;
   specialization?: string;
   fee?: number;
+  consultationFee?: number;
   experienceYears?: number;
   bio?: string;
 }
@@ -21,7 +22,11 @@ interface Doctor {
 interface Slot {
   _id: string;
   date: string;
-  time: string;
+  startTime?: string;
+  endTime?: string;
+  time?: string;
+  mode?: string;
+  fee?: number;
   isBooked?: boolean;
   status?: string;
 }
@@ -42,18 +47,18 @@ export default function DoctorDetailsClient() {
   const [success, setSuccess] = useState("");
 
   useEffect(() => {
+    if (!doctorId) return;
+
     const fetchDoctorAndSlots = async () => {
       setLoading(true);
       setError("");
 
       try {
-        const [docRes, slotRes] = await Promise.all([
-          api.get(`/api/doctors/${doctorId}`),
-          api.get(`/api/doctors/${doctorId}/slots`),
-        ]);
+        const res = await api.get(`/api/doctors/${doctorId}`);
+        const docData = res.data.doctor || res.data;
+        setDoctor(docData || null);
 
-        setDoctor(docRes.data.doctor || docRes.data);
-        const slotData = slotRes.data.slots || slotRes.data || [];
+        const slotData = res.data.slots || [];
         setSlots(Array.isArray(slotData) ? slotData : []);
       } catch {
         const msg = "ডাক্তার বা স্লটের তথ্য লোড করা যায়নি।";
@@ -64,9 +69,7 @@ export default function DoctorDetailsClient() {
       }
     };
 
-    if (doctorId) {
-      fetchDoctorAndSlots();
-    }
+    fetchDoctorAndSlots();
   }, [doctorId]);
 
   const handleBooking = async (e: React.FormEvent) => {
@@ -136,6 +139,8 @@ export default function DoctorDetailsClient() {
     );
   }
 
+  const consultationFee = doctor.fee ?? doctor.consultationFee;
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <Link
@@ -166,10 +171,10 @@ export default function DoctorDetailsClient() {
             )}
           </div>
 
-          {typeof doctor.fee === "number" && (
+          {typeof consultationFee === "number" && (
             <div className="rounded-xl bg-slate-50 px-4 py-3 text-center">
               <p className="text-xs text-slate-500">Consultation Fee</p>
-              <p className="text-2xl font-bold text-teal-700">৳{doctor.fee}</p>
+              <p className="text-2xl font-bold text-teal-700">৳{consultationFee}</p>
             </div>
           )}
         </div>
@@ -221,6 +226,9 @@ export default function DoctorDetailsClient() {
                 {slots.map((slot) => {
                   const booked = slot.isBooked || slot.status === "Booked";
                   const selected = selectedSlotId === slot._id;
+                  const slotTime =
+                    slot.time ||
+                    `${slot.startTime || ""}${slot.endTime ? ` - ${slot.endTime}` : ""}`;
 
                   return (
                     <button
@@ -242,7 +250,7 @@ export default function DoctorDetailsClient() {
                       </span>
                       <span className="mt-1 flex items-center gap-1.5 text-xs">
                         <Clock className="h-3.5 w-3.5" />
-                        {slot.time} {booked ? "(Booked)" : ""}
+                        {slotTime} {slot.mode ? `• ${slot.mode}` : ""} {booked ? "(Booked)" : ""}
                       </span>
                     </button>
                   );
