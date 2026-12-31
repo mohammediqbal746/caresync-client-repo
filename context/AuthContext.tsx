@@ -23,17 +23,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const savedToken = localStorage.getItem("caresync_token");
-    const savedUser = localStorage.getItem("caresync_user");
+useEffect(() => {
+    const loadAuth = () => {
+      const savedToken = localStorage.getItem("caresync_token");
+      const savedUser = localStorage.getItem("caresync_user");
 
-    if (savedToken && savedUser) {
-      setToken(savedToken);
-      setUser(JSON.parse(savedUser));
-    }
-    setLoading(false);
+      if (savedToken && savedUser) {
+        setToken(savedToken);
+        setUser(JSON.parse(savedUser));
+      }
+      setLoading(false);
+    };
+
+    const timer = setTimeout(loadAuth, 0);
+    return () => clearTimeout(timer);
   }, []);
-
   const login = (userData: User, jwtToken: string) => {
     setUser(userData);
     setToken(jwtToken);
