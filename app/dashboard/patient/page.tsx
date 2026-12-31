@@ -80,7 +80,11 @@ export default function PatientDashboardPage() {
 
     try {
       const res = await api.post("/api/payments/init", { appointmentId });
-      const gatewayUrl = res.data.url || res.data.gatewayUrl || res.data.GatewayPageURL;
+      const gatewayUrl =
+  res.data?.paymentUrl ||
+  res.data?.url ||
+  res.data?.gatewayUrl ||
+  res.data?.GatewayPageURL;
 
       if (gatewayUrl) {
         toast.success("পেমেন্ট গেটওয়েতে নিয়ে যাওয়া হচ্ছে...");
@@ -233,3 +237,4 @@ export default function PatientDashboardPage() {
     </div>
   );
 }
+
