@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { toast } from "sonner";
 import api from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { ArrowLeft, Calendar, Clock, Stethoscope, CheckCircle2 } from "lucide-react";
@@ -55,7 +56,9 @@ export default function DoctorDetailsClient() {
         const slotData = slotRes.data.slots || slotRes.data || [];
         setSlots(Array.isArray(slotData) ? slotData : []);
       } catch {
-        setError("ডাক্তার বা স্লটের তথ্য লোড করা যায়নি।");
+        const msg = "ডাক্তার বা স্লটের তথ্য লোড করা যায়নি।";
+        setError(msg);
+        toast.error(msg);
       } finally {
         setLoading(false);
       }
@@ -69,11 +72,14 @@ export default function DoctorDetailsClient() {
   const handleBooking = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) {
+      toast.error("বুকিং করার আগে অনুগ্রহ করে লগইন করুন।");
       router.push("/login");
       return;
     }
     if (!selectedSlotId) {
-      setError("দয়া করে একটি ফাঁকা স্লট নির্বাচন করুন।");
+      const msg = "দয়া করে একটি ফাঁকা স্লট নির্বাচন করুন।";
+      setError(msg);
+      toast.error(msg);
       return;
     }
 
@@ -88,7 +94,11 @@ export default function DoctorDetailsClient() {
         symptoms: symptoms.trim(),
       });
 
-      setSuccess("অ্যাপয়েন্টমেন্ট সফলভাবে বুক হয়েছে! ড্যাশবোর্ডে গিয়ে পেমেন্ট সম্পন্ন করতে পারবেন।");
+      const successMsg =
+        "অ্যাপয়েন্টমেন্ট সফলভাবে বুক হয়েছে! ড্যাশবোর্ডে গিয়ে পেমেন্ট সম্পন্ন করতে পারবেন।";
+      setSuccess(successMsg);
+      toast.success("অ্যাপয়েন্টমেন্ট সফলভাবে বুক হয়েছে!");
+
       setSlots((prev) =>
         prev.map((s) =>
           s._id === selectedSlotId ? { ...s, isBooked: true, status: "Booked" } : s
@@ -99,8 +109,9 @@ export default function DoctorDetailsClient() {
     } catch (err: unknown) {
       const message =
         (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message || "বুকিং ব্যর্থ হয়েছে। অন্য স্লট দিয়ে চেষ্টা করুন।";
+          ?.message || "স্লট বুকিং ব্যর্থ হয়েছে। অন্য স্লট দিয়ে চেষ্টা করুন।";
       setError(message);
+      toast.error(message);
     } finally {
       setBooking(false);
     }
